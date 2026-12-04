@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KA Activity Pull
 // @namespace    https://thumbtack.com/ka-activity
-// @version      0.3.0
+// @version      0.3.1
 // @updateURL    https://raw.githubusercontent.com/jorgecTT/ka-activity-report/main/tampermonkey/kaActivityPull.user.js
 // @downloadURL  https://raw.githubusercontent.com/jorgecTT/ka-activity-report/main/tampermonkey/kaActivityPull.user.js
 // @description  One click: opens the 3 Support Ops KA activity reports, reads every row, and sends them to KA Activity Builder, which creates the KA_activity sheet in the shared folder. Separate from KA Refresh.
@@ -42,9 +42,9 @@
 (function () {
   'use strict';
 
-  const SCRIPT_VERSION = '0.3.0';
+  const SCRIPT_VERSION = '0.3.1';
   // KA Activity Builder web app (Deploy > Manage deployments > Web app URL).
-  const BUILDER_URL = '';
+  const BUILDER_URL = 'https://script.google.com/macros/s/AKfycbxfK3xo_pNSM4XJox4g2kHMX5MhbEvLLz_HJ20Zy4YD5ekswo1KPV1__HcBFJ7VejzM/exec';
   const SECRET = 'ka-activity-7Qm2vX9pL4';   // same value as SECRET in Code.js
   const SF_BASE = 'https://thumbtack.lightning.force.com';
   const REPORTS = [
