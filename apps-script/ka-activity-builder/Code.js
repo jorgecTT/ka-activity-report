@@ -1,5 +1,10 @@
 /**
- * KA Activity Builder v0.1.0 (Nov 18, 2026)
+ * KA Activity Builder v0.2.0 (Dec 4, 2026)
+ * v0.2.0 - saves to the KA Activity Report folder (Field Enablement > Content &
+ *   Communications > Internal KA Content), limited to Jorge and Nichole.
+ *   Search Term cleaning also fixes doubled quotes (""x"" -> "x") and a
+ *   stray backslash at the end.
+ * v0.1.0 (Nov 18, 2026) - first version.
  * Separate from the Content Index tools. Owner: Jorge Cardona. Used by Nichole Jensen.
  *
  * Receives the 3 Salesforce report reads from the "KA Activity Pull" Tampermonkey
@@ -22,9 +27,9 @@
  * folder and the Doc can be written).
  */
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const SECRET = 'ka-activity-7Qm2vX9pL4';                      // same value in kaActivityPull.user.js
-const SHARED_FOLDER_ID = '1Jgp9ZfuIAy_-BFpmnDrBkdouoWrGozeK';  // KA activity shared folder
+const SHARED_FOLDER_ID = '1I1ENdKmz5e8OfS27e0c22kbwIjWvPlJY';  // KA Activity Report folder (Internal KA Content)
 const INDEX_DOC_ID = '1LvsdHJjVk5dKevXrzsZfduOl1CfB834pHjS_92qd8eM'; // Support Ops — Knowledge Article activity
 const ARTIFACT_URL = '';                                         // KA artifact link: empty = "coming soon"
 const SF = 'https://thumbtack.lightning.force.com';
@@ -211,7 +216,8 @@ function cleanValue(type, v, urlName) {
   if (v === '-' || v === '') return '';
   switch (type) {
     case 'term':
-      return v.replace(/\s*\(\d[\d,]*\)$/, '').replace(/\\(.)/g, '$1').trim();
+      return v.replace(/\s*\(\d[\d,]*\)$/, '').replace(/\\(.)/g, '$1').replace(/\\+$/, '')
+        .replace(/""/g, '"').trim();
     case 'int':
     case 'num': {
       const n = Number(v.replace(/,/g, ''));
@@ -301,7 +307,7 @@ function writeReadme(sh, pull, clean, pulledAt, tz) {
   add('Score vs. Total Views', 'They answer different questions and often diverge: Score is "are reps pulling this up right now", Total Views is the lifetime footprint. Among scores near 0, ordering is mostly noise; compare Total Views instead.');
   add();
   add('How the data was cleaned');
-  add('Search Term', 'Salesforce prints each term only on the first row of its group. Every row now has its term, so sorting and filtering keep it. The "(n)" count and the backslashes Salesforce adds were removed.');
+  add('Search Term', 'Salesforce prints each term only on the first row of its group. Every row now has its term, so sorting and filtering keep it. The "(n)" count, the backslashes and the doubled quotes Salesforce adds were removed.');
   add('Empty cells', 'A "-" in Salesforce is an empty cell here (for example, no click).');
   add('Dates', 'Shown as YYYY-MM-DD (with HH:MM when Salesforce shows a time), in the Salesforce time zone of the person who ran the pull.');
   add('Totals', 'The report total rows were removed. Each data tab starts with the artifact link in row 1 and the column names in row 2.');
@@ -383,6 +389,6 @@ function useTestFolder() {
 // Run when you have edit access to the shared folder: back to the real folder + index Doc.
 function useSharedFolder() {
   PropertiesService.getScriptProperties().deleteProperty('FOLDER_ID');
-  Logger.log('LIVE mode: sheets go to the KA activity shared folder and get added to the index Doc.');
+  Logger.log('LIVE mode: sheets go to the KA Activity Report folder (https://drive.google.com/drive/folders/' + SHARED_FOLDER_ID + ') and get added to the index Doc.');
   checkAccess();
 }
