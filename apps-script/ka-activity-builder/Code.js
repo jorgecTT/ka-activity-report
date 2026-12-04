@@ -1,5 +1,6 @@
 /**
  * KA Activity Builder v0.2.0 (Dec 4, 2026)
+ * v0.2.1 - Read me and data tabs link to the KA activity artifact.
  * v0.2.0 - saves to the KA Activity Report folder (Field Enablement > Content &
  *   Communications > Internal KA Content), limited to Jorge and Nichole.
  *   Search Term cleaning also fixes doubled quotes (""x"" -> "x") and a
@@ -27,11 +28,11 @@
  * folder and the Doc can be written).
  */
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const SECRET = 'ka-activity-7Qm2vX9pL4';                      // same value in kaActivityPull.user.js
 const SHARED_FOLDER_ID = '1I1ENdKmz5e8OfS27e0c22kbwIjWvPlJY';  // KA Activity Report folder (Internal KA Content)
 const INDEX_DOC_ID = '1LvsdHJjVk5dKevXrzsZfduOl1CfB834pHjS_92qd8eM'; // Support Ops — Knowledge Article activity
-const ARTIFACT_URL = '';                                         // KA artifact link: empty = "coming soon"
+const ARTIFACT_URL = 'https://claude.ai/artifact/XJUCLm1KhJxa8g4KBTrfF7';                                       // KA artifact link: empty = "coming soon"
 const SF = 'https://thumbtack.lightning.force.com';
 const CONTACTS = [
   ['Questions about the data or the KAs', 'Nichole Jensen'],
