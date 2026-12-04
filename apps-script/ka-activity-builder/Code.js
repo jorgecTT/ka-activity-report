@@ -1,5 +1,6 @@
 /**
  * KA Activity Builder v0.2.0 (Dec 4, 2026)
+ * v0.2.2 - checkAccess() no longer leaves a test file in the folder.
  * v0.2.1 - Read me and data tabs link to the KA activity artifact.
  * v0.2.0 - saves to the KA Activity Report folder (Field Enablement > Content &
  *   Communications > Internal KA Content), limited to Jorge and Nichole.
@@ -28,7 +29,7 @@
  * folder and the Doc can be written).
  */
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const SECRET = 'ka-activity-7Qm2vX9pL4';                      // same value in kaActivityPull.user.js
 const SHARED_FOLDER_ID = '1I1ENdKmz5e8OfS27e0c22kbwIjWvPlJY';  // KA Activity Report folder (Internal KA Content)
 const INDEX_DOC_ID = '1LvsdHJjVk5dKevXrzsZfduOl1CfB834pHjS_92qd8eM'; // Support Ops — Knowledge Article activity
@@ -362,10 +363,10 @@ function checkAccess() {
   const id = props.getProperty('FOLDER_ID') || SHARED_FOLDER_ID;
   const out = [];
   try {
+    // Only opens the folder: Contributors on a shared drive can add files but not
+    // trash them, so a test file would be left behind. The first pull checks writing.
     const f = DriveApp.getFolderById(id);
-    const t = f.createFile('ka-activity-access-check.txt', 'ok');
-    t.setTrashed(true);
-    out.push('Folder "' + f.getName() + '": can write' + (props.getProperty('FOLDER_ID') ? ' (TEST folder)' : ''));
+    out.push('Folder "' + f.getName() + '": can open' + (props.getProperty('FOLDER_ID') ? ' (TEST folder)' : '') + '. Writing is checked on the first pull.');
   } catch (e) { out.push('Folder ' + id + ': CANNOT write (' + e.message + ')'); }
   try {
     const d = DocumentApp.openById(INDEX_DOC_ID);
