@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KA Activity Pull
 // @namespace    https://thumbtack.com/ka-activity
-// @version      0.3.1
+// @version      0.3.2
 // @updateURL    https://raw.githubusercontent.com/jorgecTT/ka-activity-report/main/tampermonkey/kaActivityPull.user.js
 // @downloadURL  https://raw.githubusercontent.com/jorgecTT/ka-activity-report/main/tampermonkey/kaActivityPull.user.js
 // @description  One click: opens the 3 Support Ops KA activity reports, reads every row, and sends them to KA Activity Builder, which creates the KA_activity sheet in the shared folder. Separate from KA Refresh.
@@ -19,6 +19,9 @@
 
 /*
  * KA Activity Pull
+ * v0.3.2 (Dec 4, 2026) - checkbox cells with no visible text (Is Latest Version)
+ *   are read from their hidden helper text or icon name as TRUE/FALSE.
+ * v0.3.1 (Dec 4, 2026) - connected to the KA Activity Builder web app.
  * v0.3.0 (Nov 18, 2026) - sends the pull to KA Activity Builder (Apps Script),
  *   which creates the sheet, and shows its link. Column names come from the
  *   header label (v0.2 lost them). Checkbox columns read as TRUE/FALSE.
@@ -42,7 +45,7 @@
 (function () {
   'use strict';
 
-  const SCRIPT_VERSION = '0.3.1';
+  const SCRIPT_VERSION = '0.3.2';
   // KA Activity Builder web app (Deploy > Manage deployments > Web app URL).
   const BUILDER_URL = 'https://script.google.com/macros/s/AKfycbxfK3xo_pNSM4XJox4g2kHMX5MhbEvLLz_HJ20Zy4YD5ekswo1KPV1__HcBFJ7VejzM/exec';
   const SECRET = 'ka-activity-7Qm2vX9pL4';   // same value as SECRET in Code.js
@@ -130,7 +133,24 @@
     }
     const c = el.cloneNode(true);
     c.querySelectorAll('.slds-assistive-text, .assistiveText, button, [role="button"], input, svg, .data-grid-resize-slider').forEach(x => x.remove());
-    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+    const text = (c.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) return text;
+    return iconValue(el);
+  }
+
+  // A cell with no visible text may still say true/false with an icon:
+  // hidden helper text ("True"), an icon name (utility:check), or a label/title.
+  function iconValue(el) {
+    const bits = [];
+    el.querySelectorAll('.slds-assistive-text, .assistiveText').forEach(x => bits.push(x.textContent || ''));
+    el.querySelectorAll('[aria-label], [title], [alt], [data-key], [icon-name], [iconname]').forEach(x => {
+      ['aria-label', 'title', 'alt', 'data-key', 'icon-name', 'iconname'].forEach(a => bits.push(x.getAttribute(a) || ''));
+    });
+    el.querySelectorAll('use').forEach(u => bits.push(u.getAttribute('href') || u.getAttribute('xlink:href') || ''));
+    const all = bits.join(' ').toLowerCase();
+    if (/\b(false|not checked|unchecked)\b/.test(all)) return 'FALSE';
+    if (/\b(true|checked)\b|#check\b|utility:check\b|\bcheck\b/.test(all)) return 'TRUE';
+    return '';
   }
 
   // The visible column name: a title/tooltip if there is one, else the text
